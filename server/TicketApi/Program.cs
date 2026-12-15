@@ -64,3 +64,4 @@ class TicketDbContext(DbContextOptions<TicketDbContext> options) : DbContext(opt
 {
     public DbSet<TicketEntity> Tickets => Set<TicketEntity>();
 }
+
