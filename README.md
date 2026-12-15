@@ -1,70 +1,135 @@
-Ticket Tracker (Fullstack)
+# Fullstack-system för ärendehantering
 
-Ett fullstack-ärendehanteringssystem byggt med React, TypeScript och ASP.NET Core Web API (.NET 8) med SQLite och Entity Framework Core.
-(Tips: Lägg in en skärmdump av gränssnittet här när du startat appen)
+En fullstack-applikation för hantering av supportärenden, byggd med React, TypeScript, ASP.NET Core och SQLite.
 
-Funktioner
+Applikationen ger supportteam ett tydligt arbetsflöde för att visa, organisera och skapa kundärenden.
 
-• Visa ärenden: Hämtar och listar aktuella supportärenden från databasen.
-• Skapa ärenden: Formulär med validering i både frontend och backend för att registrera nya ärenden.
-• Automatisk databasinitiering: Skapar SQLite-databasen automatiskt vid uppstart och fyller den med exempeldata om den är tom.
-• Hälsokontroll: Inbyggd /api/health-endpoint för statusövervakning.
+![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-8-512BD4?logo=dotnet&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-Krav
+## Översikt
 
-• .NET 8 SDK
-• Node.js 20+
+Projektet visar en klient-serverapplikation med ett typat React-gränssnitt och ett REST-baserat ASP.NET Core API med SQLite som databas.
 
-Kom igång
+Funktioner:
 
+- Visning av supportärenden i ett kanbanliknande arbetsflöde
+- Uppdelning av ärenden efter status: nya, pågående och lösta
+- Hämtning av ärendedata från backend-API:t
+- Skapande av nya ärenden via ett validerat formulär
+- Automatisk initiering av databasen med exempeldata
+- Fallback till exempeldata i klienten om API:t inte är tillgängligt
 
-1. Starta backend (API)
+## Teknisk stack
 
-bash
-cd server/MittFullstack.Api
+### Frontend
+
+- React 19
+- TypeScript
+- Vite
+- CSS
+
+### Backend
+
+- ASP.NET Core 8
+- Entity Framework Core
+- SQLite
+
+## Projektstruktur
+
+```text
+.
+├── client/
+│   ├── src/
+│   │   ├── App.tsx
+│   │   └── App.css
+│   └── package.json
+└── server/
+    └── TicketApi/
+        ├── Program.cs
+        ├── appsettings.json
+        └── TicketApi.csproj
+```
+
+## Kom igång
+
+### Förutsättningar
+
+- Node.js 20 eller senare
+- npm
+- .NET 8 SDK
+
+### Starta API:t
+
+```bash
+cd server/TicketApi
 dotnet run
-Use code with caution.
-API:t startar normalt på http://localhost:5180 och skapar automatiskt databasfilen mitt.db.
+```
 
-2. Starta frontend (Klient)
+API:t är tillgängligt på `http://localhost:5180`.
 
-Öppna ett nytt terminalfönster och kör:
-bash
+### Starta frontend
+
+Öppna ett andra terminalfönster:
+
+```bash
 cd client
 npm install
 npm run dev
-Use code with caution.
-Öppna adressen som Vite skriver ut i terminalen, vanligtvis http://localhost:5173.
+```
 
-Konfiguration
+Frontend är tillgängligt på `http://localhost:5173`.
 
-Klienten ansluter som standard till http://localhost:5180. Om API:t körs på en annan port kan du ange det via en .env-fil i client/:
+## API
 
-Variabel	Standard	Beskrivning
-VITE_API_URL
-	http://localhost:5180	Basadress till backend-API:t
+| Metod | Endpoint | Beskrivning |
+| --- | --- | --- |
+| `GET` | `/api/health` | Kontrollerar att API:t är tillgängligt |
+| `GET` | `/api/tickets` | Hämtar alla ärenden |
+| `POST` | `/api/tickets` | Skapar ett nytt ärende |
 
+Exempel på anrop:
 
-API-endpoints
+```bash
+curl -X POST http://localhost:5180/api/tickets \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Undersök betalningsfel"}'
+```
 
+## Konfiguration
 
-Metod	Endpoint	Beskrivning	Exempel på body
-GET
-	/api/health	Kontrollerar att API:t är igång	–
-GET
-	/api/tickets	Hämtar alla ärenden	–
-POST
-	/api/tickets	Skapar ett nytt ärende	{ "title": "Uppdatera brandvägg" }
+Frontend använder `http://localhost:5180` som standard. För att ändra API-adressen skapar du filen `client/.env`:
 
+```env
+VITE_API_URL=http://localhost:5180
+```
 
-Projektstruktur
+Entity Framework skapar automatiskt en lokal SQLite-databas med namnet `mitt.db` när API:t startar. Databasen initieras med exempelärenden om den inte innehåller några poster.
 
-Show Code
-Download diagram SVG
+## Kvalitetskontroller
 
-Säkerhet och vidareutveckling
+```bash
+cd client
+npm run lint
+npm run build
+```
 
-Nuvarande version är anpassad för lokal utveckling och demonstration. Vid driftsättning i produktion bör följande läggas till:
-• Autentisering och auktorisering: Rollbaserad åtkomstkontroll (t.ex. JWT eller ASP.NET Core Identity).
-• Utökad CRUD-funktionalitet: Möjlighet att uppdatera status (PUT/PATCH) och ta bort ärenden (DELETE).
-• Databasmigreringar och drift: Hantering av EF Core Migrations, HTTPS/TLS samt rate limiting.
+```bash
+cd server/TicketApi
+dotnet build
+```
+
+## Möjliga vidareutvecklingar
+
+Exempel på produktionsnära förbättringar:
+
+- Autentisering och rollbaserad behörighet
+- Uppdatering och borttagning av ärenden
+- Kund- och teamhantering
+- EF Core-migreringar
+- Automatiserade enhets- och integrationstester
+- CI/CD och deploymentkonfiguration
+- Produktionsloggning och övervakning
