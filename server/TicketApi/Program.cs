@@ -1,6 +1,16 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+const int maxTitleLength = 200;
+
+var corsOrigins = builder.Configuration["CORS_ORIGINS"]?
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+if (corsOrigins is null || corsOrigins.Length == 0)
+{
+    corsOrigins = ["http://localhost:5173"];
+}
 
 builder.Services.AddDbContext<TicketDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=mitt.db"));
@@ -8,7 +18,7 @@ builder.Services.AddDbContext<TicketDbContext>(options =>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("client", policy => policy
-        .WithOrigins("http://localhost:5173")
+        .WithOrigins(corsOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
@@ -36,12 +46,19 @@ app.MapGet("/api/tickets", async (TicketDbContext database) =>
     Results.Ok(await database.Tickets.OrderByDescending(ticket => ticket.Id).ToListAsync()));
 app.MapPost("/api/tickets", async (CreateTicketRequest request, TicketDbContext database) =>
 {
-    if (string.IsNullOrWhiteSpace(request.Title))
+    var title = request.Title?.Trim();
+
+    if (string.IsNullOrWhiteSpace(title))
     {
         return Results.BadRequest(new { error = "Titel krävs." });
     }
 
-    var ticket = new TicketEntity { Title = request.Title.Trim(), Customer = "Du", Priority = "Normal", Status = "Nya" };
+    if (title.Length > maxTitleLength)
+    {
+        return Results.BadRequest(new { error = $"Titeln får vara högst {maxTitleLength} tecken." });
+    }
+
+    var ticket = new TicketEntity { Title = title, Customer = "Du", Priority = "Normal", Status = "Nya" };
     database.Tickets.Add(ticket);
     await database.SaveChangesAsync();
     return Results.Created($"/api/tickets/{ticket.Id}", ticket);
@@ -54,6 +71,8 @@ record CreateTicketRequest(string Title);
 class TicketEntity
 {
     public int Id { get; set; }
+
+    [MaxLength(200)]
     public required string Title { get; set; }
     public required string Customer { get; set; }
     public required string Priority { get; set; }

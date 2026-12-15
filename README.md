@@ -107,6 +107,12 @@ Frontend använder `http://localhost:5180` som standard. För att ändra API-adr
 VITE_API_URL=http://localhost:5180
 ```
 
+API:t tillåter som standard CORS-anrop från `http://localhost:5173`. När frontend körs på en annan origin kan du ange en eller flera kommateckenseparerade adresser via miljövariabeln `CORS_ORIGINS`:
+
+```bash
+CORS_ORIGINS=http://localhost:5173,https://example.com dotnet run
+```
+
 Entity Framework skapar automatiskt en lokal SQLite-databas med namnet `mitt.db` när API:t startar. Databasen initieras med exempelärenden om den inte innehåller några poster.
 
 ## Kvalitetskontroller
